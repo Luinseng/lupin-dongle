@@ -1,0 +1,225 @@
+<meta charset="utf-8">
+<title>Lupin Dongle</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,500&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: one column; the dongle on a dark velvet stage, then TF card and PC side by side. */
+:root {
+  color-scheme: dark;
+  --bg: #07090f;
+  --stage: #0c1019;
+  --panel: #0f131d;
+  --line: #222a3a;
+  --ink: #ece3cf;
+  --ink-dim: #9b937f;
+  --gold: #d9a930;
+  --gold-dim: #8a6a22;
+  --burg: #7c1e2c;
+  --green: #22dd55;
+  --red: #ef5560;
+  --blue: #4d8bff;
+  --display: "Bodoni Moda", "Bodoni 72", Didot, Georgia, serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.55 var(--body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 40px;
+}
+.wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+
+header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px; }
+.eyebrow { margin: 0 0 4px; font: 500 12px/1.3 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+h1 { margin: 0; font: italic 500 clamp(34px, 6vw, 52px)/1 var(--display); letter-spacing: .01em; text-wrap: balance; }
+.state {
+  display: inline-flex; align-items: center; gap: 9px; padding: 7px 14px;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--panel);
+  font: 500 13px var(--mono); color: var(--ink); font-variant-numeric: tabular-nums;
+}
+.state .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--gold); }
+.state[data-s="2"] .dot, .state[data-s="3"] .dot { background: var(--green); }
+.state[data-s="4"] .dot { background: var(--blue); }
+.state[data-s="5"] .dot { background: var(--red); }
+
+.stage {
+  position: relative; overflow: hidden;
+  border: 1px solid var(--line); border-radius: 14px;
+  background: radial-gradient(120% 90% at 50% 0%, #1a1420 0%, var(--stage) 55%, #080a10 100%);
+  padding-block: 44px 26px; padding-inline: 16px;
+  display: flex; flex-direction: column; align-items: center; gap: 26px;
+}
+
+/* The dongle: USB-A plug, black shell, LCD window, BOOT key, APA102 LED, TF slot. */
+.dongle { display: flex; align-items: center; max-width: 100%; filter: drop-shadow(0 18px 30px rgba(0,0,0,.55)); }
+.plug {
+  flex: 0 0 auto; width: 70px; height: 92px; margin-right: -4px;
+  background: linear-gradient(180deg, #c9ccd2, #8e939b 45%, #b9bdc4 55%, #7d828a);
+  border-radius: 4px 0 0 4px; position: relative;
+}
+.plug::before { content: ""; position: absolute; inset: 14px 10px 14px 8px; background: #2b2f36; border-radius: 2px; }
+.plug span { position: absolute; left: 14px; width: 14px; height: 9px; background: #e7c766; border-radius: 1px; }
+.plug span:nth-child(1) { top: 21px; } .plug span:nth-child(2) { top: 35px; }
+.plug span:nth-child(3) { top: 49px; } .plug span:nth-child(4) { top: 63px; }
+.case {
+  position: relative; padding: 22px 34px 22px 30px;
+  background: linear-gradient(180deg, #24262d 0%, #15161b 40%, #0e0f13 100%);
+  border-radius: 14px 30px 30px 14px; border: 1px solid #2e3038;
+}
+.window { background: #000; padding: 7px; border-radius: 6px; box-shadow: inset 0 0 0 1px #1c1d22, inset 0 0 18px rgba(0,0,0,.9); position: relative; }
+.window::after {
+  content: ""; position: absolute; inset: 7px; pointer-events: none; border-radius: 2px;
+  background: linear-gradient(115deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 38%);
+}
+#lcd { display: block; width: 480px; height: 240px; image-rendering: pixelated; image-rendering: crisp-edges; }
+.led {
+  position: absolute; left: 11px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%;
+  background: var(--led, #333); box-shadow: 0 0 calc(22px * var(--glow, 0)) calc(4px * var(--glow, 0)) var(--led, transparent);
+  opacity: calc(.35 + .65 * var(--glow, 0));
+}
+.hwboot {
+  position: absolute; top: -10px; left: 34%; width: 40px; height: 11px; padding: 0;
+  border: 1px solid #3a3c44; border-bottom: 0; border-radius: 5px 5px 0 0;
+  background: linear-gradient(180deg, #4a4c55, #2a2c33); cursor: pointer; transition: transform .06s;
+}
+.pressing .hwboot { transform: translateY(4px); }
+.hwboot:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.slot { position: absolute; right: -2px; top: 50%; width: 6px; height: 34px; margin-top: -17px; background: #050507; border-radius: 2px 0 0 2px; }
+.slot::after { content: ""; position: absolute; inset: 4px 0 4px 2px; background: #3b3f49; border-radius: 1px; }
+.no-card .slot::after { display: none; }
+
+.controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 18px; }
+.boot-big {
+  font: 600 14px var(--mono); letter-spacing: .2em; color: #120d04; cursor: pointer; touch-action: none;
+  padding: 13px 30px; border: 0; border-radius: 999px;
+  background: linear-gradient(180deg, #f0c552, var(--gold)); box-shadow: 0 4px 0 var(--gold-dim);
+  transition: transform .06s, box-shadow .06s;
+}
+.boot-big:active, .pressing ~ .controls .boot-big { transform: translateY(3px); box-shadow: 0 1px 0 var(--gold-dim); }
+.boot-big:focus-visible, .ghost:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.hint { margin: 0; color: var(--ink-dim); font-size: 13.5px; text-align: center; }
+.hint b { color: var(--ink); font-weight: 600; }
+.ghost {
+  font: 500 13px var(--body); color: var(--ink-dim); background: none; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px;
+}
+.ghost:hover { color: var(--ink); border-color: var(--gold-dim); }
+
+.panels { display: grid; grid-template-columns: 1fr 1.25fr; gap: 18px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.panel h2 { margin: 0; font: italic 500 22px/1.2 var(--display); }
+.panel h2 small { font: 500 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-dim); font-style: normal; margin-left: 8px; }
+
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; align-self: start; flex-wrap: wrap; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label { padding: 6px 13px; border-radius: 999px; cursor: pointer; font-size: 13px; color: var(--ink-dim); }
+.seg input:checked + label { background: #241c10; color: var(--gold); }
+.seg input:focus-visible + label { outline: 2px solid var(--gold); }
+
+.files { list-style: none; margin: 0; padding: 0; font: 12.5px/1.4 var(--mono); }
+.files li { display: flex; gap: 10px; justify-content: space-between; padding: 5px 0 5px 18px; border-bottom: 1px dashed #1c2230; position: relative; color: var(--ink-dim); }
+.files li::before { content: ""; position: absolute; left: 2px; top: 50%; width: 7px; height: 7px; margin-top: -4px; border-radius: 50%; border: 1px solid #3a4152; }
+.files li.current { color: var(--ink); }
+.files li.current::before { border-color: var(--green); background: var(--green); box-shadow: 0 0 8px var(--green); }
+.files li.sent { color: var(--ink); }
+.files li.sent::before { border-color: var(--green); background: transparent; }
+.fname { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fsize { flex: none; font-variant-numeric: tabular-nums; }
+.total { margin: 0; font-size: 13px; color: var(--ink-dim); }
+
+.switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 14px; align-self: start; }
+.switch input { appearance: none; width: 38px; height: 22px; border-radius: 999px; background: #2a3040; position: relative; cursor: pointer; margin: 0; transition: background .15s; }
+.switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); transition: transform .15s; }
+.switch input:checked { background: #1d6b35; }
+.switch input:checked::after { transform: translateX(16px); }
+.switch input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.term {
+  margin: 0; background: #05070b; border: 1px solid #1a2030; border-radius: 8px; padding: 12px 14px;
+  font: 12.5px/1.6 var(--mono); color: #c9c1ad; height: 236px; overflow: auto; white-space: pre; tab-size: 4;
+}
+.term .cmd { color: #6f7890; }
+.term .ok { color: var(--green); }
+.term .err { color: var(--red); }
+.term .live { color: var(--gold); }
+
+footer { color: var(--ink-dim); font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+footer p { margin: 0; max-width: 72ch; }
+footer code { font: 12.5px var(--mono); color: var(--ink); }
+
+@media (max-width: 860px) { .panels { grid-template-columns: 1fr; } }
+@media (max-width: 720px) { #lcd { width: 320px; height: 160px; } .plug { width: 46px; height: 70px; } .plug span { left: 9px; width: 11px; height: 7px; } .plug span:nth-child(1) { top: 16px; } .plug span:nth-child(2) { top: 26px; } .plug span:nth-child(3) { top: 36px; } .plug span:nth-child(4) { top: 46px; } .plug::before { inset: 10px 7px 10px 5px; } }
+@media (max-width: 470px) {
+  .stage { padding-inline: 10px; }
+  .plug { display: none; }
+  .case { padding: 16px 18px 16px 20px; border-radius: 12px 22px 22px 12px; }
+  .window { padding: 5px; }
+  .window::after { inset: 5px; }
+  /* viewport - body gutters 32 - stage 22 - case 40 - window 10 */
+  #lcd { width: calc(100vw - 104px); height: auto; aspect-ratio: 2 / 1; max-width: 320px; }
+}
+@media (prefers-reduced-motion: reduce) { .hwboot, .boot-big, .switch input, .switch input::after { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">Firmware personalizzato &middot; LILYGO T-Dongle-S3</p>
+      <h1>Lupin Dongle</h1>
+    </div>
+    <div class="state" id="state" data-s="0" aria-live="polite"><span class="dot"></span><span id="stateText">Avvio</span></div>
+  </header>
+
+  <section class="stage" aria-label="Dongle emulato">
+    <div class="dongle" id="dongle">
+      <div class="plug" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <div class="case">
+        <span class="led" id="led" aria-hidden="true"></span>
+        <button class="hwboot" id="bootHw" type="button" aria-label="Tasto BOOT sul dongle"></button>
+        <div class="window"><canvas id="lcd" width="160" height="80" role="img" aria-label="Schermo LCD 160 per 80 del dongle"></canvas></div>
+        <span class="slot" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="boot-big" id="bootBig" type="button">BOOT</button>
+      <p class="hint"><b>Clic</b>: copia i file sul PC &middot; <b>Tieni premuto 1 s</b>: demo</p>
+      <button class="ghost" id="replug" type="button">Ricollega il dongle</button>
+    </div>
+  </section>
+
+  <section class="panels">
+    <article class="panel">
+      <h2>Scheda TF <small>memoria del dongle</small></h2>
+      <div class="seg" role="radiogroup" aria-label="Contenuto della scheda TF">
+        <input type="radio" name="card" id="cardFiles" value="files" checked><label for="cardFiles">Con file</label>
+        <input type="radio" name="card" id="cardEmpty" value="empty"><label for="cardEmpty">Vuota</label>
+        <input type="radio" name="card" id="cardNone" value="none"><label for="cardNone">Assente</label>
+      </div>
+      <ul class="files" id="files"></ul>
+      <p class="total" id="cardTotal"></p>
+    </article>
+    <article class="panel">
+      <h2>PC <small>tools/receiver.py</small></h2>
+      <label class="switch"><input type="checkbox" id="pcOn" checked> Ricevitore avviato</label>
+      <div class="term" id="term" role="log" aria-label="Terminale del PC"></div>
+    </article>
+  </section>
+
+  <footer>
+    <p>Lo schermo usa lo stesso codice di disegno del firmware: <code>main/ui.c</code> e <code>emulator/ui.js</code> producono gli stessi pixel, verificati su 59 fotogrammi.</p>
+    <p>Prova anche gli errori: togli la scheda o spegni il ricevitore prima di premere BOOT.</p>
+  </footer>
+</div>
+
+<script src="assets.js"></script>
+<script src="gfx.js"></script>
+<script src="ui.js"></script>
+<script src="app.js"></script>

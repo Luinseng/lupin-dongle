@@ -1,0 +1,10 @@
+.pio/
+build/
+sdkconfig
+sdkconfig.*
+!sdkconfig.defaults
+tools/host/*.exe
+tools/host/host_render
+tools/host/host_xfer
+tools/out/
+__pycache__/
